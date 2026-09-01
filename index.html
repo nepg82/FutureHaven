@@ -57,17 +57,6 @@
   }
   .gear-link:hover { color: var(--accent); border-color: var(--accent); }
 
-  .install-hint {
-    background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px;
-    padding: 12px 14px; font-size: 12.5px; color: var(--text); margin-bottom: 26px;
-    line-height: 1.5; display: none;
-  }
-  .install-hint.show { display: block; }
-  .install-hint button {
-    background: none; border: none; color: var(--accent); font-weight: 600;
-    font-size: 12.5px; cursor: pointer; padding: 0; margin-top: 6px; font-family: inherit;
-  }
-
   .hero { margin-bottom: 30px; }
   .hero .label { font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
   .hero .number {
@@ -208,11 +197,6 @@
       </div>
     </div>
 
-    <div class="install-hint" id="hb-install-hint">
-      Add Harbor to your home screen for the full app experience — open your browser's share menu and choose "Add to Home Screen."
-      <div><button id="hb-dismiss-hint">Got it</button></div>
-    </div>
-
     <div class="hero">
       <div class="label">Combined net worth</div>
       <div class="number" id="hb-total">$0</div>
@@ -341,6 +325,20 @@
     return state.accounts.filter(a => a.owner === owner).reduce((s, a) => s + (parseFloat(a.balance) || 0), 0);
   }
   function total() { return subtotal('p1') + subtotal('p2'); }
+
+function updateTotals() {
+  const p1 = subtotal('p1'), p2 = subtotal('p2'), t = p1 + p2;
+  document.getElementById('hb-total').textContent = fmt(t);
+  document.getElementById('hb-p1-total').textContent = fmt(p1);
+  document.getElementById('hb-p2-total').textContent = fmt(p2);
+  document.getElementById('hb-p1-subtotal').textContent = fmt(p1);
+  document.getElementById('hb-p2-subtotal').textContent = fmt(p2);
+
+  const goal = parseFloat(state.goalAmount) || 0;
+  const pct = goal > 0 ? Math.min(100, (t / goal) * 100) : 0;
+  document.getElementById('hb-progress-fill').style.width = pct + '%';
+  document.getElementById('hb-pct').textContent = Math.round(pct) + '%';
+}
 
   function render() {
     document.getElementById('hb-date').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -660,13 +658,6 @@
       console.error(e);
       document.getElementById('hb-status').textContent = 'Pull failed: ' + e.message;
     }
-  });
-
-  // Install hint
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  if (!isStandalone) document.getElementById('hb-install-hint').classList.add('show');
-  document.getElementById('hb-dismiss-hint').addEventListener('click', () => {
-    document.getElementById('hb-install-hint').classList.remove('show');
   });
 
   if ('serviceWorker' in navigator) {

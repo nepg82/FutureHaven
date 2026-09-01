@@ -1,11 +1,11 @@
-const CACHE_NAME = 'harbor-v2';
+const CACHE_NAME = 'harbor-v2.0.1';
 const ASSETS = [
   './',
   './index.html',
   './admin.html',
   './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './app-icons/app-icon-192.png',
+  './app-icons/app-icon-512.png'
 ];
 
 self.addEventListener('install', event => {
