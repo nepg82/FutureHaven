@@ -183,6 +183,17 @@
   .sync-note a { color: var(--accent); }
 
   input[type="file"] { display: none; }
+  
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
 
   .status { text-align: center; font-size: 11px; color: var(--text-dim); margin-top: 20px; opacity: 0.7; }
 </style>
@@ -392,7 +403,7 @@
         const acc = state.accounts.find(a => a.id === id);
         if (!acc) return;
         acc[field] = e.target.value;
-        if (field === 'balance') render();
+        updateTotals();
         scheduleSave();
       });
     });
@@ -484,30 +495,30 @@
     btn.addEventListener('click', e => {
       const owner = e.target.dataset.owner;
       state.accounts.push({ id: 'a' + Date.now(), name: 'New account', institution: '', owner, balance: 0 });
-      render();
+     // render();
       scheduleSave();
     });
   });
 
   document.getElementById('hb-p1-name-input').addEventListener('input', e => {
     state.people.p1 = e.target.value || 'You';
-    render();
+  //  render();
     scheduleSave();
   });
   document.getElementById('hb-p2-name-input').addEventListener('input', e => {
     state.people.p2 = e.target.value || 'Partner';
-    render();
+ //   render();
     scheduleSave();
   });
 
   document.getElementById('hb-goal-amount').addEventListener('input', e => {
     state.goalAmount = e.target.value;
-    render();
+  //  render();
     scheduleSave();
   });
   document.getElementById('hb-goal-date').addEventListener('input', e => {
     state.goalDate = e.target.value;
-    render();
+  //  render();
     scheduleSave();
   });
 
