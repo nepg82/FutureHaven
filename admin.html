@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10233A">
+<title>Harbor — Git Backup Settings</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #10233A;
+    --bg-elev: #16304E;
+    --text: #EDE6D6;
+    --text-dim: #9FB0C3;
+    --accent: #C9A24B;
+    --accent-soft: rgba(201, 162, 75, 0.16);
+    --border: #24405F;
+    --danger: #C97B6B;
+    --danger-soft: rgba(201, 123, 107, 0.14);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased;
+    padding-top: env(safe-area-inset-top); padding-bottom: 60px;
+  }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 28px 20px 0 20px; }
+  .masthead {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .back-link {
+    color: var(--text-dim); text-decoration: none; font-size: 17px; border: 1px solid var(--border);
+    border-radius: 6px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  }
+  .back-link:hover { color: var(--accent); border-color: var(--accent); }
+  h1 { font-family: 'Fraunces', Georgia, serif; font-size: 20px; font-weight: 500; margin: 0; }
+
+  .warning {
+    background: var(--danger-soft); border: 1px solid var(--danger); border-radius: 8px;
+    padding: 14px 16px; font-size: 12.5px; line-height: 1.6; margin-bottom: 26px;
+  }
+  .warning strong { color: var(--danger); }
+  .warning ul { margin: 8px 0 0 0; padding-left: 18px; }
+  .warning li { margin-bottom: 4px; }
+
+  section { margin-bottom: 24px; }
+  .section-head h2 { font-size: 14px; font-weight: 600; margin: 0 0 12px 0; }
+
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .field .hint { font-size: 11px; color: var(--text-dim); margin-top: 5px; line-height: 1.5; }
+  .field input {
+    width: 100%; background: var(--bg-elev); border: 1px solid var(--border); color: var(--text);
+    font-size: 14px; padding: 10px 11px; border-radius: 6px; font-family: inherit;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  .token-row { position: relative; }
+  .token-row input { padding-right: 60px; font-family: monospace; }
+  .toggle-visibility {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--text-dim); font-size: 11px; cursor: pointer;
+    padding: 6px 8px;
+  }
+  .toggle-visibility:hover { color: var(--accent); }
+
+  .btn-row { display: flex; gap: 10px; margin-top: 6px; }
+  .btn {
+    flex: 1; padding: 12px; border-radius: 6px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+  }
+  .btn.primary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .btn.primary:hover { background: var(--accent); color: var(--bg); }
+  .btn.danger { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+  .btn.danger:hover { background: var(--danger); color: var(--bg); }
+
+  .status-box {
+    font-size: 12.5px; color: var(--text-dim); margin-top: 14px; text-align: center; min-height: 18px;
+  }
+  .status-box.ok { color: #8FC7AE; }
+  .status-box.error { color: var(--danger); }
+
+  details { margin-top: 4px; }
+  summary {
+    font-size: 12px; color: var(--accent); cursor: pointer; margin-bottom: 8px;
+  }
+  .steps { font-size: 12px; color: var(--text-dim); line-height: 1.7; padding-left: 18px; }
+  .steps code {
+    background: var(--bg-elev); padding: 1px 5px; border-radius: 3px; font-size: 11px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="masthead">
+      <a class="back-link" href="index.html" title="Back">←</a>
+      <h1>Git Backup Settings</h1>
+    </div>
+
+    <div class="warning">
+      <strong>Read before setting this up.</strong> This token is stored only in this browser's local storage on this device — it is never sent anywhere except directly to GitHub's API. But it's still a real credential, so:
+      <ul>
+        <li>Use a <strong>private</strong> repository — this backup will contain your account balances and institution names.</li>
+        <li>Create a <strong>fine-grained</strong> token (not classic), scoped to <strong>only this one repository</strong>.</li>
+        <li>Grant it <strong>Contents: Read and write</strong> permission only — nothing else.</li>
+        <li>Don't set this up on a phone or computer other people can unlock.</li>
+        <li>You can revoke the token instantly from GitHub any time you want to cut off access.</li>
+      </ul>
+    </div>
+
+    <section>
+      <div class="section-head"><h2>Repository</h2></div>
+
+      <div class="field">
+        <label for="gh-owner">GitHub username or organization</label>
+        <input type="text" id="gh-owner" placeholder="e.g. jsmith" autocapitalize="off" autocorrect="off">
+      </div>
+
+      <div class="field">
+        <label for="gh-repo">Repository name</label>
+        <input type="text" id="gh-repo" placeholder="e.g. harbor-backup" autocapitalize="off" autocorrect="off">
+        <div class="hint">Create a private repo on GitHub first if you haven't — this app won't create one for you.</div>
+      </div>
+
+      <div class="field">
+        <label for="gh-branch">Branch</label>
+        <input type="text" id="gh-branch" placeholder="main" autocapitalize="off" autocorrect="off">
+      </div>
+
+      <div class="field">
+        <label for="gh-path">File path in the repo</label>
+        <input type="text" id="gh-path" placeholder="harbor-data.json" autocapitalize="off" autocorrect="off">
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Access token</h2></div>
+
+      <div class="field">
+        <label for="gh-token">Fine-grained personal access token</label>
+        <div class="token-row">
+          <input type="password" id="gh-token" placeholder="github_pat_..." autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button class="toggle-visibility" id="gh-toggle">Show</button>
+        </div>
+      </div>
+
+      <details>
+        <summary>How to create this token on GitHub</summary>
+        <ol class="steps">
+          <li>Go to <code>github.com/settings/personal-access-tokens/new</code></li>
+          <li>Under "Resource owner," pick your account</li>
+          <li>Under "Repository access," choose "Only select repositories" and pick your backup repo</li>
+          <li>Under "Permissions" → "Repository permissions," set <strong>Contents</strong> to <strong>Read and write</strong> — leave everything else as "No access"</li>
+          <li>Generate the token and paste it above (it's only shown once by GitHub, so copy it right away)</li>
+        </ol>
+      </details>
+    </section>
+
+    <div class="btn-row">
+      <button class="btn primary" id="gh-save">Save settings</button>
+      <button class="btn" id="gh-test">Test connection</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn danger" id="gh-clear">Remove saved token</button>
+    </div>
+
+    <div class="status-box" id="gh-status"></div>
+  </div>
+
+<script>
+(function() {
+  const GIT_KEY = 'harbor:gitconfig';
+  const fmtDate = d => new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+  const els = {
+    owner: document.getElementById('gh-owner'),
+    repo: document.getElementById('gh-repo'),
+    branch: document.getElementById('gh-branch'),
+    path: document.getElementById('gh-path'),
+    token: document.getElementById('gh-token'),
+    status: document.getElementById('gh-status')
+  };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(GIT_KEY);
+      if (raw) {
+        const cfg = JSON.parse(raw);
+        els.owner.value = cfg.owner || '';
+        els.repo.value = cfg.repo || '';
+        els.branch.value = cfg.branch || 'main';
+        els.path.value = cfg.path || 'harbor-data.json';
+        els.token.value = cfg.token || '';
+        if (cfg.lastBackup) {
+          setStatus('Last pushed ' + fmtDate(cfg.lastBackup), 'ok');
+        }
+      } else {
+        els.branch.value = 'main';
+        els.path.value = 'harbor-data.json';
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  function setStatus(msg, cls) {
+    els.status.textContent = msg;
+    els.status.className = 'status-box' + (cls ? ' ' + cls : '');
+  }
+
+  function readForm() {
+    let existing = {};
+    try {
+      const raw = localStorage.getItem(GIT_KEY);
+      if (raw) existing = JSON.parse(raw);
+    } catch (e) {}
+    return {
+      owner: els.owner.value.trim(),
+      repo: els.repo.value.trim(),
+      branch: els.branch.value.trim() || 'main',
+      path: els.path.value.trim() || 'harbor-data.json',
+      token: els.token.value.trim(),
+      lastBackup: existing.lastBackup
+    };
+  }
+
+  document.getElementById('gh-toggle').addEventListener('click', () => {
+    const btn = document.getElementById('gh-toggle');
+    if (els.token.type === 'password') {
+      els.token.type = 'text';
+      btn.textContent = 'Hide';
+    } else {
+      els.token.type = 'password';
+      btn.textContent = 'Show';
+    }
+  });
+
+  document.getElementById('gh-save').addEventListener('click', () => {
+    const cfg = readForm();
+    if (!cfg.owner || !cfg.repo || !cfg.token) {
+      setStatus('Fill in username, repo, and token first', 'error');
+      return;
+    }
+    localStorage.setItem(GIT_KEY, JSON.stringify(cfg));
+    setStatus('Settings saved on this device', 'ok');
+  });
+
+  document.getElementById('gh-test').addEventListener('click', async () => {
+    const cfg = readForm();
+    if (!cfg.owner || !cfg.repo || !cfg.token) {
+      setStatus('Fill in username, repo, and token first', 'error');
+      return;
+    }
+    setStatus('Testing connection…');
+    try {
+      const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}`;
+      const resp = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${cfg.token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        }
+      });
+      if (resp.status === 404) {
+        setStatus('Repo not found — check the username/repo, or the token can\'t see it', 'error');
+        return;
+      }
+      if (resp.status === 401) {
+        setStatus('Token rejected — check it was copied correctly', 'error');
+        return;
+      }
+      if (!resp.ok) {
+        setStatus('GitHub returned an error (' + resp.status + ')', 'error');
+        return;
+      }
+      const data = await resp.json();
+      if (data.private === false) {
+        setStatus('Connected — but this repo is public. Consider making it private.', 'error');
+      } else {
+        setStatus('Connected successfully to a private repo ✓', 'ok');
+      }
+    } catch (e) {
+      console.error(e);
+      setStatus('Could not reach GitHub — check your connection', 'error');
+    }
+  });
+
+  document.getElementById('gh-clear').addEventListener('click', () => {
+    localStorage.removeItem(GIT_KEY);
+    els.owner.value = '';
+    els.repo.value = '';
+    els.branch.value = 'main';
+    els.path.value = 'harbor-data.json';
+    els.token.value = '';
+    setStatus('Token removed from this device', 'ok');
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

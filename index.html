@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10233A">
+<meta name="description" content="A private, local-first tracker for your retirement accounts and goal.">
+<title>Harbor — Retirement Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Harbor">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #10233A;
+    --bg-elev: #16304E;
+    --bg-elev-2: #1C3A5E;
+    --text: #EDE6D6;
+    --text-dim: #9FB0C3;
+    --accent: #C9A24B;
+    --accent-soft: rgba(201, 162, 75, 0.16);
+    --accent-3: #7FA7C9;
+    --growth: #6FA890;
+    --border: #24405F;
+    --danger: #C97B6B;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; padding: 28px 20px 0 20px; }
+
+  .masthead {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+  }
+  .masthead h1 { font-family: 'Fraunces', Georgia, serif; font-size: 21px; font-weight: 500; margin: 0; }
+  .masthead .right { display: flex; align-items: center; gap: 12px; }
+  .masthead .date { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .gear-link {
+    color: var(--text-dim); text-decoration: none; font-size: 17px; line-height: 1;
+    border: 1px solid var(--border); border-radius: 6px; width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gear-link:hover { color: var(--accent); border-color: var(--accent); }
+
+  .install-hint {
+    background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 8px;
+    padding: 12px 14px; font-size: 12.5px; color: var(--text); margin-bottom: 26px;
+    line-height: 1.5; display: none;
+  }
+  .install-hint.show { display: block; }
+  .install-hint button {
+    background: none; border: none; color: var(--accent); font-weight: 600;
+    font-size: 12.5px; cursor: pointer; padding: 0; margin-top: 6px; font-family: inherit;
+  }
+
+  .hero { margin-bottom: 30px; }
+  .hero .label { font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
+  .hero .number {
+    font-family: 'Fraunces', Georgia, serif; font-size: 50px; font-weight: 400;
+    line-height: 1; letter-spacing: -0.5px; font-variant-numeric: tabular-nums;
+  }
+
+  .split-row {
+    display: flex; gap: 18px; margin-top: 12px; font-size: 13px; color: var(--text-dim);
+    flex-wrap: wrap;
+  }
+  .split-item { display: flex; align-items: center; gap: 6px; }
+  .split-item b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-p1 { background: var(--accent); }
+  .dot-p2 { background: var(--accent-3); }
+  .dot-total { background: var(--growth); }
+
+  .progress-row { margin-top: 18px; }
+  .progress-track {
+    position: relative; height: 10px; background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .progress-meta {
+    display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim);
+    margin-top: 8px; font-variant-numeric: tabular-nums;
+  }
+  .progress-meta .pct { color: var(--accent); font-weight: 600; }
+
+  section { margin-bottom: 30px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .section-head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+
+  .owner-group { margin-bottom: 18px; }
+  .owner-group:last-child { margin-bottom: 0; }
+  .owner-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 4px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .owner-head input.owner-name {
+    background: none; border: none; color: var(--accent); font-size: 13px; font-weight: 600;
+    padding: 2px 0; font-family: inherit; width: 60%;
+  }
+  .owner-head input.owner-name:focus { outline: none; border-bottom: 1px solid var(--accent); }
+  .owner-head[data-owner="p2"] input.owner-name { color: var(--accent-3); }
+  .owner-subtotal { font-size: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+  .account-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .account-row:last-child { border-bottom: none; }
+  .account-row-top { display: flex; align-items: center; gap: 8px; }
+  .account-row-top input.name {
+    flex: 1; background: none; border: none; color: var(--text); font-size: 14px;
+    padding: 3px 0; min-width: 0; font-family: inherit;
+  }
+  .account-row-top input.name:focus { outline: none; border-bottom: 1px solid var(--accent); }
+  .account-row-top .remove {
+    background: none; border: none; color: var(--text-dim); font-size: 16px; cursor: pointer;
+    padding: 0 2px; opacity: 0.6;
+  }
+  .account-row-top .remove:hover { color: var(--danger); opacity: 1; }
+
+  .account-row-bottom { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .account-row-bottom input.institution {
+    flex: 1; background: none; border: none; color: var(--text-dim); font-size: 12.5px;
+    padding: 2px 0; min-width: 0; font-family: inherit;
+  }
+  .account-row-bottom input.institution:focus { outline: none; border-bottom: 1px solid var(--border); color: var(--text); }
+  .account-row-bottom input.balance {
+    width: 96px; background: none; border: none; color: var(--text); font-size: 13.5px;
+    text-align: right; font-variant-numeric: tabular-nums; padding: 2px 0; font-family: inherit;
+  }
+  .account-row-bottom input.balance:focus { outline: none; border-bottom: 1px solid var(--accent); }
+
+  .add-account {
+    width: 100%; background: none; border: 1px dashed var(--border); color: var(--text-dim);
+    font-size: 13px; padding: 9px; border-radius: 6px; cursor: pointer; margin-top: 8px; font-family: inherit;
+  }
+  .add-account:hover { border-color: var(--accent); color: var(--accent); }
+
+  .goal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+  .field input {
+    width: 100%; background: var(--bg-elev); border: 1px solid var(--border); color: var(--text);
+    font-size: 14px; padding: 9px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; font-family: inherit;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); }
+
+  .chart-box {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 14px 10px 14px;
+  }
+  .chart-empty { font-size: 13px; color: var(--text-dim); text-align: center; padding: 24px 10px; }
+  .chart-legend { display: flex; gap: 16px; font-size: 11.5px; color: var(--text-dim); margin-top: 8px; flex-wrap: wrap; }
+  .chart-legend span { display: flex; align-items: center; gap: 5px; }
+
+  .snapshot-btn {
+    width: 100%; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);
+    font-size: 13px; font-weight: 600; padding: 11px; border-radius: 6px; cursor: pointer;
+    margin-top: 12px; font-family: inherit;
+  }
+  .snapshot-btn:hover { background: var(--accent); color: var(--bg); }
+  .snap-log { margin-top: 10px; font-size: 12px; color: var(--text-dim); }
+
+  .sync-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sync-btn {
+    background: var(--bg-elev); border: 1px solid var(--border); color: var(--text); font-size: 13px;
+    font-weight: 500; padding: 11px; border-radius: 6px; cursor: pointer; font-family: inherit;
+  }
+  .sync-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .sync-btn.primary { border-color: var(--accent); color: var(--accent); }
+  .sync-note { font-size: 12px; color: var(--text-dim); margin-top: 10px; line-height: 1.5; }
+  .sync-note a { color: var(--accent); }
+
+  input[type="file"] { display: none; }
+
+  .status { text-align: center; font-size: 11px; color: var(--text-dim); margin-top: 20px; opacity: 0.7; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="masthead">
+      <h1>Harbor</h1>
+      <div class="right">
+        <div class="date" id="hb-date"></div>
+        <a class="gear-link" href="admin.html" title="Git backup settings">⚙</a>
+      </div>
+    </div>
+
+    <div class="install-hint" id="hb-install-hint">
+      Add Harbor to your home screen for the full app experience — open your browser's share menu and choose "Add to Home Screen."
+      <div><button id="hb-dismiss-hint">Got it</button></div>
+    </div>
+
+    <div class="hero">
+      <div class="label">Combined net worth</div>
+      <div class="number" id="hb-total">$0</div>
+      <div class="split-row">
+        <div class="split-item"><span class="dot dot-p1"></span><span id="hb-p1-name">You</span>: <b id="hb-p1-total">$0</b></div>
+        <div class="split-item"><span class="dot dot-p2"></span><span id="hb-p2-name">Partner</span>: <b id="hb-p2-total">$0</b></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="hb-progress-fill" style="width:0%"></div></div>
+        <div class="progress-meta">
+          <span><span class="pct" id="hb-pct">0%</span> to goal</span>
+          <span id="hb-remaining"></span>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="section-head"><h2>Accounts</h2></div>
+
+      <div class="owner-group">
+        <div class="owner-head" data-owner="p1">
+          <input class="owner-name" id="hb-p1-name-input" data-owner="p1">
+          <span class="owner-subtotal" id="hb-p1-subtotal">$0</span>
+        </div>
+        <div id="hb-accounts-p1"></div>
+        <button class="add-account" data-owner="p1">+ Add an account</button>
+      </div>
+
+      <div class="owner-group">
+        <div class="owner-head" data-owner="p2">
+          <input class="owner-name" id="hb-p2-name-input" data-owner="p2">
+          <span class="owner-subtotal" id="hb-p2-subtotal">$0</span>
+        </div>
+        <div id="hb-accounts-p2"></div>
+        <button class="add-account" data-owner="p2">+ Add an account</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Retirement goal</h2></div>
+      <div class="goal-grid">
+        <div class="field">
+          <label for="hb-goal-amount">Target amount (combined)</label>
+          <input type="number" id="hb-goal-amount" placeholder="1500000" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="hb-goal-date">Target date</label>
+          <input type="date" id="hb-goal-date">
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Over time</h2></div>
+      <div class="chart-box" id="hb-chart-box">
+        <div class="chart-empty">Save your first snapshot to start the timeline.</div>
+      </div>
+      <button class="snapshot-btn" id="hb-snapshot-btn">Save today's snapshot</button>
+      <div class="snap-log" id="hb-snap-log"></div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Backup &amp; sync</h2></div>
+      <div class="sync-grid">
+        <button class="sync-btn primary" id="hb-git-push">Push to Git</button>
+        <button class="sync-btn primary" id="hb-git-pull">Pull from Git</button>
+      </div>
+      <div class="sync-grid" style="margin-top:10px;">
+        <button class="sync-btn" id="hb-export">Export file</button>
+        <button class="sync-btn" id="hb-import">Import file</button>
+      </div>
+      <input type="file" id="hb-import-file" accept="application/json">
+      <div class="sync-note" id="hb-git-note">
+        Git backup isn't set up yet. <a href="admin.html">Configure it in Settings →</a><br>
+        Once it's set up on both phones, push after updating balances and pull before reviewing — that keeps you in sync without accounts or a shared server. Export/Import files still work as a manual fallback.
+      </div>
+    </section>
+
+    <div class="status" id="hb-status">Ready</div>
+  </div>
+
+<script>
+(function() {
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+  const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const STORE_KEY = 'harbor:v1';
+  const GIT_KEY = 'harbor:gitconfig';
+
+  let state = {
+    people: { p1: 'You', p2: 'Partner' },
+    accounts: [
+      { id: 'a1', name: '401(k)', institution: '', owner: 'p1', balance: 0 },
+      { id: 'a2', name: 'Roth IRA', institution: '', owner: 'p2', balance: 0 }
+    ],
+    goalAmount: null,
+    goalDate: null,
+    snapshots: [] // { date, p1, p2, total }
+  };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) state = Object.assign(state, JSON.parse(raw));
+    } catch (e) { console.error('Could not read saved data', e); }
+    render();
+    refreshGitNote();
+  }
+
+  let saveTimer = null;
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    document.getElementById('hb-status').textContent = 'Saving…';
+    saveTimer = setTimeout(persist, 400);
+  }
+  function persist() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      document.getElementById('hb-status').textContent = 'Saved on this device';
+    } catch (e) {
+      document.getElementById('hb-status').textContent = 'Could not save';
+      console.error(e);
+    }
+  }
+
+  function subtotal(owner) {
+    return state.accounts.filter(a => a.owner === owner).reduce((s, a) => s + (parseFloat(a.balance) || 0), 0);
+  }
+  function total() { return subtotal('p1') + subtotal('p2'); }
+
+  function render() {
+    document.getElementById('hb-date').textContent = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+    const p1 = subtotal('p1'), p2 = subtotal('p2'), t = p1 + p2;
+    document.getElementById('hb-total').textContent = fmt(t);
+    document.getElementById('hb-p1-total').textContent = fmt(p1);
+    document.getElementById('hb-p2-total').textContent = fmt(p2);
+    document.getElementById('hb-p1-name').textContent = state.people.p1;
+    document.getElementById('hb-p2-name').textContent = state.people.p2;
+    document.getElementById('hb-p1-name-input').value = state.people.p1;
+    document.getElementById('hb-p2-name-input').value = state.people.p2;
+    document.getElementById('hb-p1-subtotal').textContent = fmt(p1);
+    document.getElementById('hb-p2-subtotal').textContent = fmt(p2);
+
+    const goal = parseFloat(state.goalAmount) || 0;
+    const pct = goal > 0 ? Math.min(100, (t / goal) * 100) : 0;
+    document.getElementById('hb-progress-fill').style.width = pct + '%';
+    document.getElementById('hb-pct').textContent = Math.round(pct) + '%';
+
+    let remainingText = '';
+    if (state.goalDate) {
+      const days = Math.ceil((new Date(state.goalDate) - new Date()) / 86400000);
+      remainingText = days > 0 ? days.toLocaleString() + ' days left' : 'Target date passed';
+    }
+    document.getElementById('hb-remaining').textContent = remainingText;
+
+    document.getElementById('hb-goal-amount').value = state.goalAmount || '';
+    document.getElementById('hb-goal-date').value = state.goalDate || '';
+
+    renderAccounts('p1');
+    renderAccounts('p2');
+    renderChart();
+    renderSnapLog();
+  }
+
+  function renderAccounts(owner) {
+    const el = document.getElementById('hb-accounts-' + owner);
+    el.innerHTML = '';
+    state.accounts.filter(a => a.owner === owner).forEach(acc => {
+      const row = document.createElement('div');
+      row.className = 'account-row';
+      row.innerHTML = `
+        <div class="account-row-top">
+          <input class="name" value="${escapeHtml(acc.name)}" data-id="${acc.id}" data-field="name">
+          <button class="remove" data-id="${acc.id}" title="Remove">×</button>
+        </div>
+        <div class="account-row-bottom">
+          <input class="institution" placeholder="Institution (e.g. Fidelity)" value="${escapeHtml(acc.institution || '')}" data-id="${acc.id}" data-field="institution">
+          <input class="balance" type="number" value="${acc.balance}" data-id="${acc.id}" data-field="balance" inputmode="decimal">
+        </div>
+      `;
+      el.appendChild(row);
+    });
+
+    el.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const id = e.target.dataset.id;
+        const field = e.target.dataset.field;
+        const acc = state.accounts.find(a => a.id === id);
+        if (!acc) return;
+        acc[field] = e.target.value;
+        if (field === 'balance') render();
+        scheduleSave();
+      });
+    });
+    el.querySelectorAll('.remove').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const id = e.target.dataset.id;
+        state.accounts = state.accounts.filter(a => a.id !== id);
+        render();
+        scheduleSave();
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function renderChart() {
+    const box = document.getElementById('hb-chart-box');
+    if (state.snapshots.length < 2) {
+      box.innerHTML = '<div class="chart-empty">' + (state.snapshots.length === 0 ? "Save your first snapshot to start the timeline." : "One more snapshot and you'll see a trend line.") + '</div>';
+      return;
+    }
+    const sorted = [...state.snapshots].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const allVals = sorted.flatMap(s => [s.total, s.p1, s.p2]);
+    const goal = parseFloat(state.goalAmount);
+    const min = Math.min(...allVals, 0);
+    const max = Math.max(...allVals, goal || -Infinity);
+    const range = (max - min) || 1;
+    const w = 400, h = 150, pad = 8;
+
+    function toPoints(key) {
+      return sorted.map((s, i) => {
+        const x = pad + (i / (sorted.length - 1)) * (w - pad * 2);
+        const y = h - pad - (((s[key] || 0) - min) / range) * (h - pad * 2);
+        return [x, y];
+      });
+    }
+    function toPath(points) {
+      return points.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    }
+
+    const totalPts = toPoints('total');
+    const p1Pts = toPoints('p1');
+    const p2Pts = toPoints('p2');
+    const areaPath = toPath(totalPts) + ` L${totalPts[totalPts.length-1][0].toFixed(1)},${h-pad} L${totalPts[0][0].toFixed(1)},${h-pad} Z`;
+
+    let goalLine = '';
+    if (goal && goal >= min && goal <= max) {
+      const gy = h - pad - ((goal - min) / range) * (h - pad * 2);
+      goalLine = `<line x1="${pad}" y1="${gy.toFixed(1)}" x2="${w-pad}" y2="${gy.toFixed(1)}" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>`;
+    }
+
+    box.innerHTML = `
+      <svg viewBox="0 0 ${w} ${h}" width="100%" height="150" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="hbFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--growth)" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="var(--growth)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${goalLine}
+        <path d="${areaPath}" fill="url(#hbFade)" stroke="none"/>
+        <path d="${toPath(p1Pts)}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>
+        <path d="${toPath(p2Pts)}" fill="none" stroke="var(--accent-3)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>
+        <path d="${toPath(totalPts)}" fill="none" stroke="var(--growth)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        ${totalPts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="var(--growth)"/>`).join('')}
+      </svg>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);margin-top:2px;">
+        <span>${fmtDate(sorted[0].date)}</span>
+        <span>${fmtDate(sorted[sorted.length-1].date)}</span>
+      </div>
+      <div class="chart-legend">
+        <span><span class="dot dot-total"></span>Combined</span>
+        <span><span class="dot dot-p1"></span>${escapeHtml(state.people.p1)}</span>
+        <span><span class="dot dot-p2"></span>${escapeHtml(state.people.p2)}</span>
+      </div>
+    `;
+  }
+
+  function renderSnapLog() {
+    const el = document.getElementById('hb-snap-log');
+    if (state.snapshots.length === 0) { el.textContent = ''; return; }
+    const last = [...state.snapshots].sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+    el.textContent = 'Last saved ' + fmtDate(last.date) + ' — ' + fmt(last.total) + ' combined';
+  }
+
+  document.querySelectorAll('.add-account').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const owner = e.target.dataset.owner;
+      state.accounts.push({ id: 'a' + Date.now(), name: 'New account', institution: '', owner, balance: 0 });
+      render();
+      scheduleSave();
+    });
+  });
+
+  document.getElementById('hb-p1-name-input').addEventListener('input', e => {
+    state.people.p1 = e.target.value || 'You';
+    render();
+    scheduleSave();
+  });
+  document.getElementById('hb-p2-name-input').addEventListener('input', e => {
+    state.people.p2 = e.target.value || 'Partner';
+    render();
+    scheduleSave();
+  });
+
+  document.getElementById('hb-goal-amount').addEventListener('input', e => {
+    state.goalAmount = e.target.value;
+    render();
+    scheduleSave();
+  });
+  document.getElementById('hb-goal-date').addEventListener('input', e => {
+    state.goalDate = e.target.value;
+    render();
+    scheduleSave();
+  });
+
+  document.getElementById('hb-snapshot-btn').addEventListener('click', () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const p1 = subtotal('p1'), p2 = subtotal('p2');
+    const t = p1 + p2;
+    const idx = state.snapshots.findIndex(s => s.date === today);
+    const snap = { date: today, p1, p2, total: t };
+    if (idx >= 0) state.snapshots[idx] = snap; else state.snapshots.push(snap);
+    render();
+    persist();
+    document.getElementById('hb-status').textContent = 'Snapshot saved';
+  });
+
+  // Export / Import
+  document.getElementById('hb-export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'harbor-data-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    document.getElementById('hb-status').textContent = 'Exported';
+  });
+  document.getElementById('hb-import').addEventListener('click', () => {
+    document.getElementById('hb-import-file').click();
+  });
+  document.getElementById('hb-import-file').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = evt => {
+      try {
+        const imported = JSON.parse(evt.target.result);
+        if (!imported.accounts) throw new Error('Not a Harbor data file');
+        state = Object.assign(state, imported);
+        render();
+        persist();
+        document.getElementById('hb-status').textContent = 'Imported successfully';
+      } catch (err) {
+        document.getElementById('hb-status').textContent = 'Could not import — invalid file';
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  // Git backup / sync
+  function getGitConfig() {
+    try {
+      const raw = localStorage.getItem(GIT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function refreshGitNote() {
+    const cfg = getGitConfig();
+    const note = document.getElementById('hb-git-note');
+    if (cfg && cfg.token && cfg.owner && cfg.repo) {
+      note.innerHTML = `Backing up to <b>${escapeHtml(cfg.owner)}/${escapeHtml(cfg.repo)}</b>. <a href="admin.html">Change settings →</a>` +
+        (cfg.lastBackup ? `<br>Last pushed: ${fmtDate(cfg.lastBackup)}` : '');
+    } else {
+      note.innerHTML = `Git backup isn't set up yet. <a href="admin.html">Configure it in Settings →</a><br>Once it's set up on both phones, push after updating balances and pull before reviewing.`;
+    }
+  }
+
+  async function githubRequest(cfg, method, body) {
+    const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${encodeURIComponent(cfg.path)}?ref=${encodeURIComponent(cfg.branch || 'main')}`;
+    const headers = {
+      Authorization: `Bearer ${cfg.token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (method === 'GET') {
+      return fetch(url, { headers });
+    }
+    headers['Content-Type'] = 'application/json';
+    return fetch(url.split('?')[0], { method, headers, body: JSON.stringify(body) });
+  }
+
+  document.getElementById('hb-git-push').addEventListener('click', async () => {
+    const cfg = getGitConfig();
+    if (!cfg || !cfg.token || !cfg.owner || !cfg.repo) {
+      document.getElementById('hb-status').textContent = 'Set up Git backup in Settings first';
+      return;
+    }
+    document.getElementById('hb-status').textContent = 'Pushing to Git…';
+    try {
+      let sha = null;
+      const getResp = await githubRequest(cfg, 'GET');
+      if (getResp.ok) {
+        const data = await getResp.json();
+        sha = data.sha;
+      }
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify(state, null, 2))));
+      const body = { message: 'Harbor backup ' + new Date().toISOString(), content, branch: cfg.branch || 'main' };
+      if (sha) body.sha = sha;
+      const putResp = await githubRequest(cfg, 'PUT', body);
+      if (!putResp.ok) {
+        const errData = await putResp.json().catch(() => ({}));
+        throw new Error(errData.message || ('GitHub error ' + putResp.status));
+      }
+      cfg.lastBackup = new Date().toISOString();
+      localStorage.setItem(GIT_KEY, JSON.stringify(cfg));
+      refreshGitNote();
+      document.getElementById('hb-status').textContent = 'Pushed to Git';
+    } catch (e) {
+      console.error(e);
+      document.getElementById('hb-status').textContent = 'Push failed: ' + e.message;
+    }
+  });
+
+  document.getElementById('hb-git-pull').addEventListener('click', async () => {
+    const cfg = getGitConfig();
+    if (!cfg || !cfg.token || !cfg.owner || !cfg.repo) {
+      document.getElementById('hb-status').textContent = 'Set up Git backup in Settings first';
+      return;
+    }
+    document.getElementById('hb-status').textContent = 'Pulling from Git…';
+    try {
+      const getResp = await githubRequest(cfg, 'GET');
+      if (!getResp.ok) {
+        const errData = await getResp.json().catch(() => ({}));
+        throw new Error(errData.message || ('GitHub error ' + getResp.status));
+      }
+      const data = await getResp.json();
+      const decoded = decodeURIComponent(escape(atob(data.content)));
+      const imported = JSON.parse(decoded);
+      if (!imported.accounts) throw new Error('Backup file looks invalid');
+      state = Object.assign(state, imported);
+      render();
+      persist();
+      document.getElementById('hb-status').textContent = 'Pulled latest from Git';
+    } catch (e) {
+      console.error(e);
+      document.getElementById('hb-status').textContent = 'Pull failed: ' + e.message;
+    }
+  });
+
+  // Install hint
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (!isStandalone) document.getElementById('hb-install-hint').classList.add('show');
+  document.getElementById('hb-dismiss-hint').addEventListener('click', () => {
+    document.getElementById('hb-install-hint').classList.remove('show');
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(err => console.error('SW registration failed', err));
+    });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
