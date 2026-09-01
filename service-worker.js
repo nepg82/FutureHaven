@@ -1,9 +1,11 @@
-const CACHE_NAME = 'harbor-v2.0.1';
+const CACHE_NAME = 'harbor-v2.0.2';
 const ASSETS = [
   './',
   './index.html',
   './admin.html',
   './manifest.json',
+  './styles.css',
+  './app.js',
   './app-icons/app-icon-192.png',
   './app-icons/app-icon-512.png'
 ];
