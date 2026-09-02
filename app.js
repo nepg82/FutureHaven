@@ -212,7 +212,7 @@ function updateTotals() {
     btn.addEventListener('click', e => {
       const owner = e.target.dataset.owner;
       state.accounts.push({ id: 'a' + Date.now(), name: 'New account', institution: '', owner, balance: 0 });
-      render();
+     // render();
       scheduleSave();
     });
   });
@@ -257,7 +257,7 @@ function updateTotals() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'harbor-data-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.download = 'futurehaven-data-' + new Date().toISOString().slice(0, 10) + '.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -274,7 +274,7 @@ function updateTotals() {
     reader.onload = evt => {
       try {
         const imported = JSON.parse(evt.target.result);
-        if (!imported.accounts) throw new Error('Not a Harbor data file');
+        if (!imported.accounts) throw new Error('Not a FutureHaven data file');
         state = Object.assign(state, imported);
         render();
         persist();
@@ -335,7 +335,7 @@ function updateTotals() {
         sha = data.sha;
       }
       const content = btoa(unescape(encodeURIComponent(JSON.stringify(state, null, 2))));
-      const body = { message: 'Harbor backup ' + new Date().toISOString(), content, branch: cfg.branch || 'main' };
+      const body = { message: 'FutureHaven backup ' + new Date().toISOString(), content, branch: cfg.branch || 'main' };
       if (sha) body.sha = sha;
       const putResp = await githubRequest(cfg, 'PUT', body);
       if (!putResp.ok) {

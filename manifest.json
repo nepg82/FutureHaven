@@ -1,6 +1,6 @@
 {
-  "name": "Harbor",
-  "short_name": "Harbor",
+  "name": "FutureHaven",
+  "short_name": "FutureHaven",
   "description": "A private, local-first tracker for your household's retirement accounts and goal.",
   "start_url": "./index.html",
   "scope": "./",

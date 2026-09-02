@@ -1,4 +1,4 @@
-# Harbor — Retirement Tracker (PWA), v2
+# FutureHaven — Retirement Tracker (PWA), v2
 
 Tracks retirement accounts for two people separately, with a combined household total, and can back up to a private GitHub repo.
 
